@@ -26,7 +26,7 @@ PriGenAct::PriGenAct()
 	//------------------------------------------------
 	// Time distribution
 	//------------------------------------------------
-	m_NHe3PerMicroBunch = 5e7;
+	m_NHe3PerMicroBunch = 5.e7;
 	m_SizeMicroBunch    = 20. * ns;
 
 
@@ -41,7 +41,7 @@ PriGenAct::PriGenAct()
 	//------------------------------------------------
 	// Polarization: up
 	//------------------------------------------------
-	pol = G4ThreeVector(0.0, 1.0, 0.0);
+	pol = G4ThreeVector(0., 1., 0.);
 	m_PG -> SetParticlePolarization(pol);
 
 	m_PG -> SetParticlePosition(G4ThreeVector(0., 0., - 145. * mm));

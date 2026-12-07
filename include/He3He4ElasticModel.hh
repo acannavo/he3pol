@@ -46,6 +46,9 @@ class He3He4ElasticModel : public G4HadronElastic
 	~He3He4ElasticModel() override = default;
 
 
+	void SetEnergyWindow(G4double emin, G4double emax) { fEmin = emin; fEmax = emax; }
+
+
 	G4double SampleInvariantT(const G4ParticleDefinition* part, G4double plab, G4int Z, G4int A) override;
 
 
@@ -64,6 +67,10 @@ class He3He4ElasticModel : public G4HadronElastic
 
 	std::vector<Table> fTables;  // sorted by ekin
 	G4int fNWarn = 0;
+
+
+	G4double fEmin = 4. * CLHEP::MeV;
+	G4double fEmax = 6. * CLHEP::MeV;
 };
 
 

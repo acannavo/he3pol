@@ -51,6 +51,7 @@ void ConMan::LoadDefault()
 	///---------------------------------------------------------
 	m_Config["USERTXS"]  = "0";
 	m_Config["USERDXS"]  = "0";
+	m_Config["APMODE"]   = "0";
 
 
 	return;

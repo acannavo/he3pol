@@ -173,10 +173,24 @@ void HadronElasticPhysicsWithSpin::ConstructProcess()
 
     hel = new G4HadronElasticProcessWithSpin();
     hel->AddDataSet(xsNN);
-    if ( std::stoi(gCM -> Get("USERTXS")) != 0 ) hel->AddDataSet(new He3He4ElasticXS("data/He3He4_xs.dat"));
+
+    //----------------------------------------------------------
+    // Custom total cross-section
+    //----------------------------------------------------------
+    if ( std::stoi(gCM -> Get("USERTXS")) != 0 )
+    {
+      auto* xs = new He3He4ElasticXS("data/He3He4_xs.dat");
+      xs -> SetEnergyWindow(4. * MeV, 6. * MeV);
+      hel -> AddDataSet(xs);
+    }
+    //----------------------------------------------------------
+    // Custom model
+    //----------------------------------------------------------
     if ( pdg == 1000020030 && std::stoi(gCM -> Get("USERTXS")) != 0 ) // He3 special case
     {
-      hel->RegisterMe(new He3He4ElasticModel("data/He3He4_dsdomega.dat"));
+      auto* mod = new He3He4ElasticModel("data/He3He4_dsdomega.dat");
+      mod -> SetEnergyWindow(4. * MeV, 6. * MeV);
+      hel -> RegisterMe(mod);
     }
     else
     {

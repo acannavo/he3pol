@@ -88,12 +88,13 @@ void He3He4ElasticModel::LoadTables(const G4String& file)
 	for ( auto& kv : raw )
 	{
 		auto& v = kv . second;
-		std::sort(v . begin(), v . end());
 
 		//--------------------------------------
 		// A single number cannot be used.
 		//--------------------------------------
-		if (v . size() < 2 ) continue;
+		if ( v . size() < 2 ) continue;
+
+		std::sort(v . begin(), v . end());
 
 		fTables . push_back(BuildTable(kv . first, v));
 	}
@@ -257,6 +258,15 @@ G4double He3He4ElasticModel::SampleInvariantT(const G4ParticleDefinition* part, 
 	// Possible maximum t
 	//--------------------------------------
 	const G4double tmax = 4. * pcms * pcms;
+
+
+	//----------------------------------------------------------
+	// Outside range where this custom model is applied: standard sampling
+	//----------------------------------------------------------
+	if ( ekin < fEmin || ekin > fEmax )
+	{
+		 return G4HadronElastic::SampleInvariantT(part, plab, Z, A);
+	}
 
 
 	//----------------------------------------------------------

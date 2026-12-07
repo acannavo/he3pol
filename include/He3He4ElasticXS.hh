@@ -60,18 +60,27 @@ class He3He4ElasticXS : public G4VCrossSectionDataSet
 	}
 	~He3He4ElasticXS() override = default;
 
+
 	G4bool IsElementApplicable(const G4DynamicParticle* dp, G4int Z, const G4Material* = nullptr) override
 	{
 		if ( Z != 2 || dp -> GetDefinition() -> GetPDGEncoding() != 1000020030 ) return false;
-		const G4double e = dp -> GetKineticEnergy();
 
-		return e >= fEnergy . front() && e <= fEnergy . back();
+		const G4double e  = dp -> GetKineticEnergy();
+		const G4double lo = std::max(fEmin, fEnergy . front());
+		const G4double hi = std::min(fEmax, fEnergy . back() );
+
+		return e >= lo && e <= hi;
 	}
+
+
+	void SetEnergyWindow(G4double emin, G4double emax) { fEmin = emin; fEmax = emax; }
+
 
 	G4double GetElementCrossSection(const G4DynamicParticle* dp, G4int /*Z*/, const G4Material* = nullptr) override
 	{
 		return Interpolate(dp -> GetKineticEnergy());
 	}
+
 
 	void CrossSectionDescription(std::ostream& out) const override
 	{
@@ -95,6 +104,7 @@ class He3He4ElasticXS : public G4VCrossSectionDataSet
 
 		return fSigma[i - 1] * (1. - f) + fSigma[i] * f;
 	}
+
 
 	void Load(const G4String& file)
 	{
@@ -143,8 +153,13 @@ class He3He4ElasticXS : public G4VCrossSectionDataSet
 		 }
 	}
 
+
 	std::vector<G4double> fEnergy;  // sorted, Geant4 units
 	std::vector<G4double> fSigma;   // Geant4 units
+
+
+	G4double fEmin = 4. * MeV;
+	G4double fEmax = 6. * MeV;
 };
 
 
