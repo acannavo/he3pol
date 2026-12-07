@@ -66,9 +66,9 @@ void DetCon::DefineDimensions()
 	///---------------------------------------------------------
 	/// Biased target dimensions
 	///---------------------------------------------------------
-	tarX =  10.0*mm; // Target x dimension
-	tarY =  10.0*mm; // Target y dimension
-	tarZ =  20.0*mm; // Target z dimension
+	tarX =   5.0*mm; // Target x dimension
+	tarY =   5.0*mm; // Target y dimension
+	tarZ =  30.0*mm; // Target z dimension
 }
 
 
@@ -83,7 +83,11 @@ G4VPhysicalVolume* DetCon::Construct()
 	///---------------------------------------------------------
 	G4GDMLParser gdmlParser;
 	gdmlParser . SetOverlapCheck(true);
-	gdmlParser . Read("geometry/GDML_He3Pol_Simplified_merged-worldVOL.gdml");
+//	gdmlParser . Read("geometry/GDML_He3Pol_Simplified_merged-worldVOL.gdml");
+	gdmlParser . Read("geometry/He3Pol_Chamber_Collimator_Window_He4GasVolume.gdml");
+
+	auto* rot = new G4RotationMatrix();
+	rot -> rotateZ(-90.*deg);
 
 
 	///---------------------------------------------------------
@@ -98,16 +102,17 @@ G4VPhysicalVolume* DetCon::Construct()
 	///---------------------------------------------------------
 	/// Chamber
 	///---------------------------------------------------------
-	G4LogicalVolume* lvChamGDML = gdmlParser . GetVolume("LV_Vacuum_chamber");
-//	new G4PVPlacement(0, G4ThreeVector(), "pvCham", lvChamGDML, pvLab, false, 0);
+	G4LogicalVolume* lvChamGDML = gdmlParser . GetVolume("LV_Chamber001");
+	new G4PVPlacement(rot, G4ThreeVector(), "pvCham", lvChamGDML, pvLab, false, 0);
 
 
 	///---------------------------------------------------------
-	/// Target -> need this?
+	/// Target
 	///---------------------------------------------------------
-//	G4LogicalVolume* lvTarGDML = gdmlParser . GetVolume("LV_HeGas_volume");
-//	lvTarGDML -> SetVisAttributes(new G4VisAttributes(0));
-//	new G4PVPlacement(0, G4ThreeVector(), "pvTar", lvTarGDML, pvLab, false, 0);
+	G4LogicalVolume* lvTargetGDML = gdmlParser . GetVolume("LV_He4_gas_volume");
+	lvTargetGDML -> SetMaterial(matTar);
+	lvTargetGDML -> SetVisAttributes(new G4VisAttributes(0));
+	G4VPhysicalVolume* pvTar = new G4PVPlacement(rot, G4ThreeVector(), "pvTarget", lvTargetGDML, pvLab, false, 0);
 
 
 	///---------------------------------------------------------
@@ -118,25 +123,22 @@ G4VPhysicalVolume* DetCon::Construct()
 	lvTarBiased -> SetVisAttributes(new G4VisAttributes(G4Colour::Green()));
 	auto* biasOperator = new FirstElasticBiasOperator("targetBias", 1.e7, "hadElastic");
 	biasOperator -> AttachTo(lvTarBiased);
-//	new G4PVPlacement(0, G4ThreeVector(0., 0., 0.), "pvTarBiased", lvTarBiased, lvTarGDML, false, 0);
-	new G4PVPlacement(0, G4ThreeVector(0., 0., 4.4*mm), "pvTarBiased", lvTarBiased, pvLab, false, 0);
+	new G4PVPlacement(0, G4ThreeVector(0., 0., 0.), "pvTarBiased", lvTarBiased, pvTar, false, 0);
 
 
 	///---------------------------------------------------------
-	/// Flange
+	/// Collimator
 	///---------------------------------------------------------
-	G4LogicalVolume* lvFlangeGDML = gdmlParser . GetVolume("LV_Flange_window");
-	lvFlangeGDML -> SetMaterial(matWin);
-	new G4PVPlacement(0, G4ThreeVector(), "pvFlange", lvFlangeGDML, pvLab, false, 0);
+	G4LogicalVolume* lvCollimatorGDML = gdmlParser . GetVolume("LV_Collimator001");
+	new G4PVPlacement(rot, G4ThreeVector(), "pvCollimator", lvCollimatorGDML, pvLab, false, 0);
 
 
 	///---------------------------------------------------------
-	/// Window
+	/// Window + flange
 	///---------------------------------------------------------
-//	G4Tubs* solidWin = new G4Tubs("solidWin", 0., 12.*mm, 1.*um, 0., 360.*degree);
-//	G4LogicalVolume* lvWin = new G4LogicalVolume(solidWin, matWin, "lvWin");
-//	lvWin -> SetVisAttributes(new G4VisAttributes(G4Colour::Magenta()));
-//	new G4PVPlacement(0, G4ThreeVector(0., 0., - 144.*mm), "pvWin", lvWin, pvLab, false, 0);
+	G4LogicalVolume* lvWindowGDML = gdmlParser . GetVolume("LV_Window001");
+	lvWindowGDML -> SetMaterial(matWin);
+	new G4PVPlacement(rot, G4ThreeVector(), "pvWindow", lvWindowGDML, pvLab, false, 0);
 
 
 	///---------------------------------------------------------
