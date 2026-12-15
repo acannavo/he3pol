@@ -31,7 +31,7 @@ PriGenAct::PriGenAct()
 
 
 	//------------------------------------------------
-	// Momentum
+	// Momentum and energy
 	//------------------------------------------------
 	m_MomDir = G4ThreeVector(0., 0., 1.);
 	m_PG -> SetParticleMomentumDirection(m_MomDir);

@@ -112,18 +112,18 @@ G4VPhysicalVolume* DetCon::Construct()
 	G4LogicalVolume* lvTargetGDML = gdmlParser . GetVolume("LV_He4_gas_volume");
 	lvTargetGDML -> SetMaterial(matTar);
 	lvTargetGDML -> SetVisAttributes(new G4VisAttributes(0));
-	G4VPhysicalVolume* pvTar = new G4PVPlacement(rot, G4ThreeVector(), "pvTarget", lvTargetGDML, pvLab, false, 0);
+	G4VPhysicalVolume* pvTarget = new G4PVPlacement(rot, G4ThreeVector(), "pvTarget", lvTargetGDML, pvLab, false, 0);
 
 
 	///---------------------------------------------------------
 	/// Target, biased
 	///---------------------------------------------------------
-	G4Box* solidTarBiased = new G4Box("solidTarBiased", tarX / 2., tarY / 2., tarZ / 2.);
-	G4LogicalVolume* lvTarBiased = new G4LogicalVolume(solidTarBiased, matTar, "lvTarBiased");
-	lvTarBiased -> SetVisAttributes(new G4VisAttributes(G4Colour::Green()));
+	G4Box* solidTargetBiased = new G4Box("solidTargetBiased", tarX / 2., tarY / 2., tarZ / 2.);
+	G4LogicalVolume* lvTargetBiased = new G4LogicalVolume(solidTargetBiased, matTar, "lvTargetBiased");
+	lvTargetBiased -> SetVisAttributes(new G4VisAttributes(G4Colour::Green()));
 	auto* biasOperator = new FirstElasticBiasOperator("targetBias", 1.e7, "hadElastic");
-	biasOperator -> AttachTo(lvTarBiased);
-	new G4PVPlacement(0, G4ThreeVector(0., 0., 0.), "pvTarBiased", lvTarBiased, pvTar, false, 0);
+	biasOperator -> AttachTo(lvTargetBiased);
+	new G4PVPlacement(0, G4ThreeVector(0., 0., 0.), "pvTargetBiased", lvTargetBiased, pvTarget, false, 0);
 
 
 	///---------------------------------------------------------
@@ -157,23 +157,23 @@ G4VPhysicalVolume* DetCon::Construct()
 	//--------------------------------------
 	// Single strip solid & logical volume
 	//--------------------------------------
-	G4Box* solidStrip = new G4Box("Strip_solid",kStripWidth / 2., kStripLength / 2., kStripThickness / 2.);
-	G4LogicalVolume* logicStrip = new G4LogicalVolume(solidStrip, matDet, "Strip_logical");
+	G4Box* solidStrip = new G4Box("solidStrip", kStripWidth / 2., kStripLength / 2., kStripThickness / 2.);
+	G4LogicalVolume* logicStrip = new G4LogicalVolume(solidStrip, matDet, "lvStrip");
 
 	//--------------------------------------
 	// Envelope holding the 35 strips (one per detector arm)
 	//--------------------------------------
-	G4Box* solidEnvelope = new G4Box("SiDetectorEnvelope_solid", kArrayWidth / 2., kStripLength / 2., kStripThickness / 2.);
-	G4LogicalVolume* logicEnvelope = new G4LogicalVolume(solidEnvelope, matDet, "SiDetectorEnvelope_logical");
-	logicEnvelope -> SetVisAttributes(new G4VisAttributes(0));
+	G4Box* solidDetEnvelope = new G4Box("soldDetEnvelope", kArrayWidth / 2., kStripLength / 2., kStripThickness / 2.);
+	G4LogicalVolume* lvDetEnvelope = new G4LogicalVolume(solidDetEnvelope, matDet, "lvDetEnvelope");
+	lvDetEnvelope -> SetVisAttributes(new G4VisAttributes(0));
 
 	//--------------------------------------
 	// Place the 35 strips side by side along local x, inside the envelope
 	//--------------------------------------
 	for ( G4int i = 0; i < kNStrips; ++i )
 	{
-		G4double xPos = (i - (kNStrips - 1) / 2.) * kStripPitch;
-		new G4PVPlacement(0, G4ThreeVector(xPos, 0., 0.), logicStrip, "Strip_phys", logicEnvelope, false, i, true);  // checkOverlaps
+		G4double xPos = (1.*i - (1.*kNStrips - 1.) / 2.) * kStripPitch;
+		new G4PVPlacement(0, G4ThreeVector(xPos, 0., 0.), logicStrip, "pvStrip", lvDetEnvelope, false, i, true);  // checkOverlaps
 	}
 
 	//--------------------------------------
@@ -186,11 +186,12 @@ G4VPhysicalVolume* DetCon::Construct()
 	//         the normal keeps pointing at the origin, and local y stays parallel
 	//         to global y throughout.
 	//--------------------------------------
-	G4Transform3D transformLeft  = G4RotateY3D( kRotationAngle) * G4Translate3D(G4ThreeVector(0, 0, kDetectorDist));
-	G4Transform3D transformRight = G4RotateY3D(-kRotationAngle) * G4Translate3D(G4ThreeVector(0, 0, kDetectorDist));
+	G4Transform3D invRot(rot->inverse(), G4ThreeVector());
+	G4Transform3D transformLeft  = invRot * G4RotateY3D( kRotationAngle) * G4Translate3D(G4ThreeVector(0, 0, kDetectorDist));
+	G4Transform3D transformRight = invRot * G4RotateY3D(-kRotationAngle) * G4Translate3D(G4ThreeVector(0, 0, kDetectorDist));
 
-	new G4PVPlacement(transformLeft , logicEnvelope, "SiDetector_Left" , lvLab, false, 0, true);
-	new G4PVPlacement(transformRight, logicEnvelope, "SiDetector_Right", lvLab, false, 1, true);
+	new G4PVPlacement(transformLeft , lvDetEnvelope, "pvDetLeft" , lvTargetGDML, false, 0, true);
+	new G4PVPlacement(transformRight, lvDetEnvelope, "pvDetRight", lvTargetGDML, false, 1, true);
 
 
 	return pvLab;
