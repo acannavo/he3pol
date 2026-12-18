@@ -186,9 +186,9 @@ G4VPhysicalVolume* DetCon::Construct()
 	//         the normal keeps pointing at the origin, and local y stays parallel
 	//         to global y throughout.
 	//--------------------------------------
-	G4Transform3D invRot(rot->inverse(), G4ThreeVector());
-	G4Transform3D transformLeft  = invRot * G4RotateY3D( kRotationAngle) * G4Translate3D(G4ThreeVector(0, 0, kDetectorDist));
-	G4Transform3D transformRight = invRot * G4RotateY3D(-kRotationAngle) * G4Translate3D(G4ThreeVector(0, 0, kDetectorDist));
+	G4Transform3D rotT(*rot, G4ThreeVector());
+	G4Transform3D transformLeft  = rotT * G4RotateY3D( kRotationAngle) * G4Translate3D(G4ThreeVector(0, 0, kDetectorDist));
+	G4Transform3D transformRight = rotT * G4RotateY3D(-kRotationAngle) * G4Translate3D(G4ThreeVector(0, 0, kDetectorDist));
 
 	new G4PVPlacement(transformLeft , lvDetEnvelope, "pvDetLeft" , lvTargetGDML, false, 0, true);
 	new G4PVPlacement(transformRight, lvDetEnvelope, "pvDetRight", lvTargetGDML, false, 1, true);

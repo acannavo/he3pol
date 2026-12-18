@@ -29,17 +29,20 @@ RunAct::RunAct() : G4UserRunAction()
 	//------------------------------------------------
 	AM -> CreateNtuple("tree", "events");
 	AM -> CreateNtupleIColumn("eventID" );                // Column ID =  0
-	AM -> CreateNtupleIColumn("stripID3");                // Column ID =  1
-	AM -> CreateNtupleIColumn("stripID4");                // Column ID =  2
-	AM -> CreateNtupleDColumn("time3"   );                // Column ID =  3
-	AM -> CreateNtupleDColumn("time4"   );                // Column ID =  4
-	AM -> CreateNtupleDColumn("theta3"  );                // Column ID =  5
-	AM -> CreateNtupleDColumn("theta4"  );                // Column ID =  6
-	AM -> CreateNtupleDColumn("energy3" );                // Column ID =  7
-	AM -> CreateNtupleDColumn("energy4" );                // Column ID =  8
-	AM -> CreateNtupleIColumn("stripID", gHit . stripID); // Column ID =  9
-	AM -> CreateNtupleDColumn("t"      , gHit . t      ); // Column ID = 10
-	AM -> CreateNtupleDColumn("dE"     , gHit . dE     ); // Column ID = 11
+	AM -> CreateNtupleDColumn("xPV"     );                // Column ID =  1
+	AM -> CreateNtupleDColumn("yPV"     );                // Column ID =  2
+	AM -> CreateNtupleDColumn("zPV"     );                // Column ID =  3
+	AM -> CreateNtupleIColumn("stripID3");                // Column ID =  4
+	AM -> CreateNtupleIColumn("stripID4");                // Column ID =  5
+	AM -> CreateNtupleDColumn("time3"   );                // Column ID =  6
+	AM -> CreateNtupleDColumn("time4"   );                // Column ID =  7
+	AM -> CreateNtupleDColumn("theta3"  );                // Column ID =  8
+	AM -> CreateNtupleDColumn("theta4"  );                // Column ID =  9
+	AM -> CreateNtupleDColumn("energy3" );                // Column ID = 10
+	AM -> CreateNtupleDColumn("energy4" );                // Column ID = 11
+	AM -> CreateNtupleIColumn("stripID", gHit . stripID); // Column ID = 12
+	AM -> CreateNtupleDColumn("t"      , gHit . t      ); // Column ID = 13
+	AM -> CreateNtupleDColumn("dE"     , gHit . dE     ); // Column ID = 14
 	AM -> FinishNtuple();
 }
 

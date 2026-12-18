@@ -56,25 +56,26 @@ void SteAct::UserSteppingAction(const G4Step* step)
 	//----------------------------------------------------------
 	// Track ID
 	//----------------------------------------------------------
-//	G4int trackID = step -> GetTrack() -> GetTrackID();
+	G4Track* track = step -> GetTrack();
+//	G4int trackID = track -> GetTrackID();
 
 
 	//----------------------------------------------------------
 	// Particle name
 	//----------------------------------------------------------
-	G4String parName = step -> GetTrack() -> GetDefinition() -> GetParticleName();
+	G4String parName = track -> GetDefinition() -> GetParticleName();
 
 
 	//----------------------------------------------------------
 	// Particle ID
 	//----------------------------------------------------------
-//	G4int parID = step -> GetTrack() -> GetDefinition() -> GetPDGEncoding();
+//	G4int parID = track -> GetDefinition() -> GetPDGEncoding();
 
 
 	//----------------------------------------------------------
 	// Particle charge
 	//----------------------------------------------------------
-//	G4int parCharge = step -> GetTrack() -> GetDefinition() -> GetPDGCharge();
+//	G4int parCharge = track -> GetDefinition() -> GetPDGCharge();
 
 
 	//----------------------------------------------------------
@@ -87,7 +88,7 @@ void SteAct::UserSteppingAction(const G4Step* step)
 	//----------------------------------------------------------
 	// Process name
 	//----------------------------------------------------------
-//	const G4VProcess* creProc = step -> GetTrack() -> GetCreatorProcess();
+//	const G4VProcess* creProc = track -> GetCreatorProcess();
 //	G4String procName = postStepPoint -> GetProcessDefinedStep() -> GetProcessName();
 
 
@@ -167,14 +168,14 @@ void SteAct::UserSteppingAction(const G4Step* step)
 	// Left or right? 
 	//----------------------------------------------------------
 	G4VPhysicalVolume* motherVolume = touchable -> GetVolume(1);
-	const G4String& motherName = motherVolume -> GetName(); // "SiDetector_Left" or "SiDetector_Right"
-	G4double theta = std::atan2(std::hypot(prePos.x(), prePos.y()), prePos.z());
+	const G4String& motherName = motherVolume -> GetName(); // "pvDetLeft" or "pVDetRight"
+	G4double theta = std::atan2(std::hypot(prePos . x(), prePos . y()), prePos . z());
 
 
 	//----------------------------------------------------------
 	// Revert ID for the right
 	//----------------------------------------------------------
-	G4int side = (motherName == "pvDetLeft") ? 0 : 1;
+	G4int side = ( motherName == "pvDetLeft" ) ? 0 : 1;
 	if ( side == 1 ) stripID = 34 - stripID;
 
 
@@ -204,8 +205,15 @@ void SteAct::UserSteppingAction(const G4Step* step)
 	//----------------------------------------------------------
 	// Record MC truth
 	//----------------------------------------------------------
-	if      ( parName == "He3"   ) m_EA -> SetHe3(uniqueStripID, preTime / ns, theta / degree, preKinEgy / MeV);
-	else if ( parName == "alpha" ) m_EA -> SetHe4(uniqueStripID, preTime / ns, theta / degree, preKinEgy / MeV);
+	if      ( parName == "He3"   )
+	{
+		m_EA -> SetHe3(uniqueStripID, preTime / ns, theta / degree, preKinEgy / MeV);
+	}
+	else if ( parName == "alpha" )
+	{
+		m_EA -> SetHe4(uniqueStripID, preTime / ns, theta / degree, preKinEgy / MeV);
+		m_EA -> SetPV(track -> GetVertexPosition());
+	}
 
 
 	//----------------------------------------------------------

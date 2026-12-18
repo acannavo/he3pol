@@ -41,10 +41,11 @@ class EveAct: public G4UserEventAction
 
 
 	///---------------------------------------------------------
-	/// Methods accumulating E and set T
+	/// Methods recording MC truth
 	///---------------------------------------------------------
 	void SetHe3(G4int stripID, G4double time, G4double theta, G4double energy);
 	void SetHe4(G4int stripID, G4double time, G4double theta, G4double energy);
+	void SetPV(G4ThreeVector vec);
 
 
 	private:
@@ -66,6 +67,12 @@ class EveAct: public G4UserEventAction
 	G4double time4;
 	G4double theta4;
 	G4double energy4;
+
+
+	///---------------------------------------------------------
+	/// Private members for primary vertex
+	///---------------------------------------------------------
+	G4ThreeVector vPV;
 };
 
 

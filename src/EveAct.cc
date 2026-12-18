@@ -48,6 +48,8 @@ void EveAct::BeginOfEventAction(const G4Event* anEvent)
 	theta4   = -1.;
 	energy4  = -1.;
 
+	vPV = G4ThreeVector(- 1000. * mm, - 1000. * mm, - 1000. * mm);
+
 	gHit . Clear();
 }
 
@@ -70,14 +72,17 @@ void EveAct::EndOfEventAction(const G4Event* anEvent)
 //	if ( b3 & b4 )
 //	{
 		AM -> FillNtupleIColumn( 0, anEvent -> GetEventID());
-		AM -> FillNtupleIColumn( 1, stripID3               );
-		AM -> FillNtupleIColumn( 2, stripID4               );
-		AM -> FillNtupleDColumn( 3, time3                  );
-		AM -> FillNtupleDColumn( 4, time4                  );
-		AM -> FillNtupleDColumn( 5, theta3                 );
-		AM -> FillNtupleDColumn( 6, theta4                 );
-		AM -> FillNtupleDColumn( 7, energy3                );
-		AM -> FillNtupleDColumn( 8, energy4                );
+		AM -> FillNtupleDColumn( 1, vPV . x()              );
+		AM -> FillNtupleDColumn( 2, vPV . y()              );
+		AM -> FillNtupleDColumn( 3, vPV . z()              );
+		AM -> FillNtupleIColumn( 4, stripID3               );
+		AM -> FillNtupleIColumn( 5, stripID4               );
+		AM -> FillNtupleDColumn( 6, time3                  );
+		AM -> FillNtupleDColumn( 7, time4                  );
+		AM -> FillNtupleDColumn( 8, theta3                 );
+		AM -> FillNtupleDColumn( 9, theta4                 );
+		AM -> FillNtupleDColumn(10, energy3                );
+		AM -> FillNtupleDColumn(11, energy4                );
 
 		AM -> AddNtupleRow();
 //	}
@@ -103,5 +108,12 @@ void EveAct::SetHe4(G4int stripID, G4double time, G4double theta, G4double energ
 	time4    = time;
 	theta4   = theta;
 	energy4  = energy;
+}
+
+
+
+void EveAct::SetPV(G4ThreeVector vec)
+{
+	vPV = vec;
 }
 
